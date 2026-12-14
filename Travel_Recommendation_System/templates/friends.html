@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Travel circle — BharatLens{% endblock %}
+
+{% block content %}
+<div class="circle-banner"><h1 style="margin-bottom: 8px;">Your travel circle</h1>
+<p class="lead">Connect with friends to get recommendations based on their visits and ratings.</p></div>
+
+<div class="split-layout" style="margin-bottom: 28px;">
+  <div class="card">
+    <div class="card-body">
+      <h3>Add a Friend</h3>
+      <form class="form-stack" method="post" action="{{ url_for('friends') }}" style="margin-top: 12px;">
+        <input type="hidden" name="action" value="send">
+        <div class="field">
+          <label for="friendIdentifier">Username or Email</label>
+          <input id="friendIdentifier" name="identifier" type="text" required placeholder="e.g. rahul or rahul@travel.local">
+        </div>
+        <button class="btn btn-primary" type="submit">Send Request</button>
+      </form>
+
+      {% if overview.suggestions %}
+        <div style="margin-top: 22px;">
+          <p class="muted" style="margin-bottom: 8px;">Suggested Explorers</p>
+          <div class="chip-group">
+            {% for sug in overview.suggestions %}
+              <form method="post" action="{{ url_for('friends') }}">
+                <input type="hidden" name="action" value="send">
+                <input type="hidden" name="identifier" value="{{ sug.username }}">
+                <button class="chip-option" type="submit">+ {{ sug.username }}</button>
+              </form>
+            {% endfor %}
+          </div>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-body">
+      <h3>Pending Requests ({{ overview.incoming_requests|length }})</h3>
+      {% if overview.incoming_requests %}
+        <div class="form-stack" style="margin-top: 12px;">
+          {% for req in overview.incoming_requests %}
+            <div class="meta-row" style="padding: 10px 0; border-bottom: 1px solid var(--border);">
+              <strong>{{ req.user.username }}</strong>
+              <div class="btn-row">
+                <form method="post" action="{{ url_for('friends') }}">
+                  <input type="hidden" name="connection_id" value="{{ req.connection.id }}">
+                  <input type="hidden" name="action" value="accept">
+                  <button class="btn btn-primary" style="min-height: 40px; padding: 8px 14px;" type="submit">Accept</button>
+                </form>
+                <form method="post" action="{{ url_for('friends') }}">
+                  <input type="hidden" name="connection_id" value="{{ req.connection.id }}">
+                  <input type="hidden" name="action" value="decline">
+                  <button class="btn btn-secondary" style="min-height: 40px; padding: 8px 14px;" type="submit">Decline</button>
+                </form>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="muted" style="margin-top: 10px;">No pending friend requests right now.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<section>
+  <h2 style="margin-bottom: 14px;">Connected Friends ({{ overview.friends|length }})</h2>
+  {% if overview.friends %}
+    <div class="grid-3">
+      {% for f in overview.friends %}
+        <div class="card">
+          <div class="card-body">
+            <span class="initial">{{ f.username[0]|upper }}</span><h3>{{ f.username }}</h3>
+            <p class="muted" style="margin: 0;">{{ f.email }}</p>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="card"><div class="card-body"><p class="muted">No connected friends yet. Send a request above to personalize your recommendations.</p></div></div>
+  {% endif %}
+</section>
+{% endblock %}

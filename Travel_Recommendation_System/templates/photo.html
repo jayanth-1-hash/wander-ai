@@ -1,0 +1,28 @@
+      <form class="form-stack" method="post" action="{{ url_for('upload') }}" enctype="multipart/form-data">
+        <div id="photoDropzone" class="dropzone" role="button" tabindex="0" aria-label="Choose photo">{{icon('camera',32)}}
+          <input id="photoInput" type="file" name="photo" accept="image/jpeg,image/png,image/webp" hidden>
+          <p id="dropzoneLabel" style="margin: 0; font-weight: 600;">Drop photo here or tap to browse</p>
+          <p class="muted" style="margin: 6px 0 0;">Supports JPG, PNG, WEBP up to 10 MB</p>
+          <img id="photoPreview" class="preview-frame" alt="Upload preview" hidden>
+        </div>
+        <button hidden class="btn btn-ghost" type="button" id="clearPhoto">Remove photo</button>
+        <input id="browserLat" type="hidden" name="browser_lat">
+        <input id="browserLon" type="hidden" name="browser_lon">
+
+        <div class="field">
+          <label for="image_url">Or paste a public image link</label>
+          <input id="image_url" name="image_url" type="url" placeholder="https://...">
+        </div>
+
+        <div class="field">
+          <label for="scene_hint">Place or scene hint (optional)</label>
+          <input id="scene_hint" name="scene_hint" type="text" placeholder="e.g. Tirupati, waterfall, Mughal fort">
+        </div>
+
+        <div class="btn-row">
+          <button id="useGpsBtn" class="btn btn-secondary" type="button">Attach my location</button>
+          <span id="gpsStatus" role="status" class="muted"></span>
+        </div>
+
+        <button class="btn btn-primary" type="submit">Identify location</button>
+      </form>

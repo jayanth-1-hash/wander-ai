@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Sign In — BharatLens{% endblock %}
+
+{% block content %}
+<div class="spread">
+  <aside class="postcard" style="background-image:url('/static/images/destinations/alleppey.jpg')"><span>{{icon('pin')}} Alleppey, Kerala</span></aside>
+  <div class="card">
+    <div class="card-body" style="padding: 32px;">
+      <h1>Welcome back</h1>
+      <p class="muted" style="margin-bottom: 22px;">Sign in to identify photos and view friend recommendations.</p>
+
+      <form class="form-stack" method="post" action="{{ url_for('login', next=request.args.get('next')) }}">
+        <div class="field">
+          <label for="loginIdentifier">Email or Username</label>
+          <input id="loginIdentifier" name="identifier" type="text" required placeholder="asha@travel.local">
+        </div>
+        <div class="field">
+          <label for="loginPassword">Password</label>
+          <input id="loginPassword" name="password" type="password" required placeholder="••••••••">
+        </div>
+        <button class="btn btn-primary" type="submit">Sign In</button>
+      </form>
+
+      <div style="margin-top: 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+        <button class="btn btn-ghost" type="button" onclick="fillDemoLogin()">Use demo account</button>
+        <a class="muted" href="{{ url_for('register', next=request.args.get('next')) }}">New here? <strong>Create account</strong></a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Explore India — BharatLens{% endblock %}
+
+{% block content %}
+{% set featured = popular_hubs %}
+{% include "explore.html" %}
+<dialog id="quickDialog"><form method="dialog"><button aria-label="Close">{{icon('close')}}</button></form><h2>Identify a place</h2>
+{% include "photo.html" %}</dialog>
+{% if recent_items %}
+<section class="section-block">
+  <div class="section-head">
+    <h2>Recent Photo Matches</h2>
+  </div>
+  <div class="grid-3">
+    {% for item in recent_items %}
+      <a class="card card-hover" href="{{ url_for('recommendations', analysis_id=item.analysis.id) if item.analysis else url_for('dashboard') }}">
+        <div class="card-img-wrap">
+          <img class="card-img" src="{{ item.upload.file_path }}" alt="Uploaded photo">
+        </div>
+        <div class="card-body">
+          <div class="meta-row">
+            <span class="badge badge-accent">
+              {{ ((item.analysis.confidence_score * 100)|round|int) if item.analysis else 0 }}% match
+            </span>
+          </div>
+          <h3 class="card-title">{{ item.destination.name if item.destination else "Pending Confirmation" }}</h3>
+          <p class="card-sub">{{ item.destination.state if item.destination else "Tap to confirm" }}</p>
+        </div>
+      </a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{% if friend_activities %}
+<section class="section-block">
+  <div class="section-head">
+    <h2>Friend Activity</h2>
+  </div>
+  <div class="grid-2">
+    {% for entry in friend_activities %}
+      <div class="card">
+        <div class="card-body">
+          <div class="meta-row">
+            <strong>{{ entry.user.username if entry.user else "Friend" }}</strong>
+            <span class="badge">{{ entry.activity.activity_type }}</span>
+          </div>
+          <p class="card-desc" style="margin-top: 2px;">{{ entry.activity.details }}</p>
+          {% if entry.destination %}
+            <div class="card-footer">
+              <a class="btn-ghost" style="padding-left: 0;" href="{{ url_for('destination_detail', dest_id=entry.destination.id) }}">
+                Explore {{ entry.destination.name }} &rarr;
+              </a>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}

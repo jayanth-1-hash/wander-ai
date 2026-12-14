@@ -1,0 +1,52 @@
+{% from "icons.html" import icon %}
+{% set home=url_for('dashboard' if g.current_user else 'index') %}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}BharatLens — Discover India{% endblock %}</title>
+<link rel="stylesheet" href="/static/css/style.css">
+<link rel="stylesheet" href="/static/css/journey.css">
+{% if map_points is defined %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+{% endif %}
+<script defer src="/static/js/script.js"></script>
+</head>
+<body class="{{request.endpoint}}" data-account="{{g.current_user.id if g.current_user else 'guest'}}">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+<div class="container nav-bar">
+  <a class="brand" href="{{home}}">{{icon('logo',36)}}<span>Bharat<span>Lens</span></span></a>
+  <button id="mobileMenuBtn" class="mobile-menu-btn" aria-label="Menu" aria-controls="navLinks" aria-expanded="false">☰</button>
+  <nav class="nav-links" id="navLinks">
+    <a class="nav-link discover" href="{{home}}#explore">Explore</a>
+    <button class="nav-link" id="help">How it works</button>
+    <a class="nav-link saved" href="{{home}}#saved">{{icon('heart',17)}} Saved</a>
+    {% if g.current_user %}
+      <a class="nav-link" href="/friends">Friends</a><a class="nav-link account" href="/profile">{{g.current_user.username}}</a>
+      <a class="btn btn-primary" href="/upload">{{icon('camera')}} Upload</a>
+    {% else %}
+      <a class="nav-link account" href="/login">Sign in</a>
+      <a class="btn btn-primary" href="/register">Get started {{icon('right',18)}}</a>
+    {% endif %}
+  </nav>
+</div></header>
+<main id="main" class="page-main">
+<div class="container">
+{% for category,message in get_flashed_messages(with_categories=true) %}
+<div role="status" class="flash flash-{{category}}">{{message}}</div>
+{% endfor %}
+{% block content %}{% endblock %}
+</div></main>
+<dialog id="guide">
+<form method="dialog"><button aria-label="Close">{{icon('close')}}</button></form>
+<h2>How it works</h2>
+<ol><li><strong>Choose a photo</strong><p>Sign in and upload a landmark photo or paste a public image link.</p></li>
+<li><strong>Check the match</strong><p>We compare your photo with 50 destinations in India. Confirm the place if the match is uncertain.</p></li>
+<li><strong>Plan your visit</strong><p>Explore nearby sights, restaurants, hotels and bus routes. Tap a heart to save a place in this browser.</p></li></ol>
+<a class="btn btn-primary" href="/upload">Try a photo {{icon('right')}}</a>
+</dialog>
+<footer class="site-footer">BharatLens &middot; India travel guides &middot; ONNX CLIP &amp; OpenStreetMap</footer>
+</body></html>

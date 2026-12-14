@@ -1,0 +1,15 @@
+{% macro icon(name, size=20) -%}
+<svg aria-hidden="true" width="{{size}}" height="{{size}}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+<path d="{{ {
+'logo':'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M14 2.3 8 12.6 M21.5 9H10 M19.4 18.8 13.6 9 M10 21.7 16 11.4 M2.5 15H14 M4.6 5.2 10.4 15',
+'heart':'M12 21 3.5 12C-2 5 7 0 12 6 17 0 26 5 20.5 12Z',
+'right':'M4 12h16m-7-7 7 7-7 7','left':'M20 12H4m7-7-7 7 7 7',
+'pin':'M20 10q0 5-8 12Q4 15 4 10a8 8 0 1 1 16 0M15 10a3 3 0 1 0-6 0 3 3 0 1 0 6 0',
+'search':'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0m-2 5 6 6',
+'camera':'M3 7h4l2-3h6l2 3h4q1 0 1 2v10q0 1-2 1H4q-2 0-2-2V9q0-2 1-2M16 13a4 4 0 1 0-8 0 4 4 0 1 0 8 0',
+'qr':'M3 3h6v6H3zM15 3h6v6h-6zM3 15h6v6H3zM15 15h2v3h4m-6 3h1m5-7v1m0 6h-1',
+'spark':'M10 3Q11 12 19 13 11 14 10 23 9 14 1 13 9 12 10 3ZM19 1v7m-3.5-3.5h7',
+'grid':'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+'close':'M5 5l14 14M5 19 19 5'
+}[name] }}"/></svg>
+{%- endmacro %}

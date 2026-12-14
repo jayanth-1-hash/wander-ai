@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+{% block title %}Recommendations — BharatLens{% endblock %}
+
+{% block content %}
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a href="{{ url_for('dashboard') }}">Explore India</a>
+  <span>/</span>
+  <a href="{{ url_for('upload') }}">Upload Photo</a>
+  <span>/</span>
+  <strong style="color: var(--ink);">Recognition Results</strong>
+</nav>
+
+<div class="section-head">
+  <div>
+    <span class="eyebrow">{{ analysis.model_used }}</span>
+    <h1>{{ active_dest.name if active_dest else "Confirm Your Location" }}</h1>
+    <p class="muted" style="margin: 0;">{{ analysis.analysis_notes }}</p>
+  </div>
+  <a class="btn btn-secondary" href="{{ url_for('upload') }}">Try another photo</a>
+</div>
+
+{% if analysis.needs_clarification %}
+<div class="panel" style="margin-bottom: 22px; border-color: #f59e0b; background: #fffbeb;">
+  <h3 style="margin-bottom: 6px;">Confirm Exact Destination</h3>
+  <p class="muted" style="margin-bottom: 14px;">
+    The match confidence is {{ (analysis.confidence_score * 100)|round|int }}% for this photo. Select the right location below to see nearby places.
+  </p>
+  <form class="btn-row" method="post" action="{{ url_for('confirm_destination', analysis_id=analysis.id) }}">
+    <select aria-label="Confirm destination" name="destination_id" style="max-width: 380px;" required>
+      {% for hub in all_hubs %}
+        <option value="{{ hub.id }}" {% if active_dest and hub.id == active_dest.id %}selected{% endif %}>
+          {{ hub.name }} ({{ hub.state }})
+        </option>
+      {% endfor %}
+    </select>
+    <button class="btn btn-primary" type="submit">Confirm Destination</button>
+  </form>
+</div>
+{% endif %}
+
+<div class="split-layout" style="margin-bottom: 32px;">
+  <div class="card">
+    <div class="card-img-wrap" style="aspect-ratio: 16 / 9;">
+      <img class="card-img" src="{{ upload.file_path }}" alt="Uploaded photo">
+    </div>
+    <div class="card-body">
+      <div class="meta-row">
+        <span class="badge badge-accent">Match Confidence: {{ (analysis.confidence_score * 100)|round|int }}%</span>
+        {% if upload.exif_lat and upload.exif_lon %}
+          <span class="badge">EXIF GPS: {{ "%.4f"|format(upload.exif_lat) }}, {{ "%.4f"|format(upload.exif_lon) }}</span>
+        {% else %}
+          <span class="badge">No EXIF GPS</span>
+        {% endif %}
+      </div>
+      {% if active_dest %}
+        <p class="card-desc" style="-webkit-line-clamp: 3;">{{ active_dest.description }}</p>
+        <div class="card-footer">
+          <a class="btn btn-primary" href="{{ url_for('destination_detail', dest_id=active_dest.id) }}">View travel guide</a>
+          <a class="btn btn-secondary" target="_blank" rel="noopener"
+             href="https://www.google.com/maps/dir/?api=1&destination={{ active_dest.latitude }},{{ active_dest.longitude }}">
+            Google Maps
+          </a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-body">
+      <h3 style="margin-bottom: 10px;">Explore the area</h3>
+      <div id="travelMap" class="map-box" data-points='{{ map_points|tojson }}'></div>
+    </div>
+  </div>
+</div>
+
+<section>
+  <div class="section-head">
+    <h2>Places you might like</h2>
+  </div>
+  <div class="grid-3">
+    {% for item in recommendations %}
+      {% set dest = item.destination %}
+      {% set rec = item.rec %}
+      <article class="card card-hover">
+        <div class="card-img-wrap">
+          <img class="card-img" src="{{ dest.image_url }}" alt="{{ dest.name }}" loading="lazy">
+        </div>
+        <div class="card-body">
+          <div class="meta-row">
+            <span class="badge">{{ dest.category }}</span>
+            <span class="star-badge">&#9733; {{ "%.1f"|format(dest.avg_rating) }}</span>
+          </div>
+          <h3 class="card-title">{{ dest.name }}</h3>
+          <p class="card-sub">
+            {{ dest.state }}
+            {% if rec.distance_km is not none %}
+              &middot; {{ "%.1f"|format(rec.distance_km) }} km away
+            {% endif %}
+          </p>
+          <div class="score-bar-track">
+            <div class="score-bar-fill" style="width: {{ (rec.final_score * 100)|round|int }}%;"></div>
+          </div>
+          <div class="card-footer">
+            <span class="muted" style="font-size: 0.78rem;">Match: {{ (rec.final_score * 100)|round|int }}%</span>
+            <a class="btn-ghost" href="{{ url_for('destination_detail', dest_id=dest.id) }}">Explore &rarr;</a>
+          </div>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+</section>
+
+{% if dest_bundle and dest_bundle.nearby_spots %}
+<section class="section-block">
+  <div class="section-head">
+    <div>
+      <h2>Famous Sights Around {{ active_dest.name }}</h2>
+      <p class="muted" style="margin: 0;">
+        {{ dest_bundle.hotels|length }} Hotels &middot; {{ dest_bundle.pure_veg_count }} Pure Veg &middot; {{ dest_bundle.non_veg_count }} Non-Veg &middot; {{ dest_bundle.transit_routes|length }} Bus/Rail Hubs available in full guide
+      </p>
+    </div>
+    <a class="btn btn-primary" href="{{ url_for('destination_detail', dest_id=active_dest.id) }}">Hotels, Food &amp; Buses &rarr;</a>
+  </div>
+
+  <div class="grid-3">
+    {% for sp in dest_bundle.nearby_spots %}
+      <article class="card card-hover">
+        <div class="card-img-wrap">
+          <img class="card-img" src="{{ sp.image_url or active_dest.image_url }}" alt="{{ sp.name }}" loading="lazy">
+        </div>
+        <div class="card-body">
+          <div class="meta-row">
+            <span class="badge">{{ sp.category }}</span>
+            <span class="badge badge-accent">{{ sp.distance_km }} km &middot; {{ sp.travel_time }}</span>
+          </div>
+          <h3 class="card-title">{{ sp.name }}</h3>
+          <p class="card-desc">{{ sp.description }}</p>
+          <div class="card-footer">
+            <a class="btn-ghost" target="_blank" rel="noopener"
+               href="https://www.google.com/maps/search/?api=1&query={{ (sp.name ~ ', ' ~ active_dest.state)|urlencode }}">
+              View on Map &rarr;
+            </a>
+            <a class="btn-ghost" target="_blank" rel="noopener"
+               href="https://www.google.com/maps/dir/?api=1&destination={{ sp.latitude }},{{ sp.longitude }}">
+              Directions &rarr;
+            </a>
+          </div>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}

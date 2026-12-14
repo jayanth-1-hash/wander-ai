@@ -1,0 +1,70 @@
+<script defer src="/static/js/qrcode.min.js"></script>
+<section class="hero" aria-label="Featured destinations">
+  {% for id,title in [('dal_lake','Dal Lake, Kashmir'),('alleppey','Alleppey, Kerala'),('amber_fort','Amber Fort, Rajasthan'),('athirappilly','Athirappilly, Kerala')] %}
+  <img class="scene {{ 'current' if loop.first }}" src="/static/images/destinations/{{id}}.jpg" alt="" data-title="{{title}}" fetchpriority="{{ 'high' if loop.first else 'low' }}">
+  {% endfor %}
+  <div class="container hero-inner">
+    <div class="kicker">{{icon('spark',18)}} AI-powered travel discovery</div>
+    <h1>Discover India,<br><em>one photo at a time.</em></h1>
+    <p>Upload a photo to identify a landmark and find nearby<br class="wide"> sights, stays, food and travel routes.</p>
+    <div class="btn-row">
+      {% if request.endpoint == 'dashboard' %}
+      <button class="btn btn-primary" id="quick">{{icon('camera',22)}} Upload photo</button>
+      {% else %}<a class="btn btn-primary" href="{{url_for('upload') if g.current_user else url_for('login', next=url_for('upload'))}}">{{icon('camera',22)}} Upload photo</a>
+      {% endif %}
+      <button class="btn glass" id="openQrBtn">{{icon('qr')}} Scan QR</button>
+    </div>
+    <div class="scene-nav">
+      <div class="dots">{% for i in range(4) %}<button aria-label="Show image {{i+1}}" aria-pressed="{{'true' if not i else 'false'}}"></button>{% endfor %}</div>
+      <span aria-live="polite">{{icon('pin',17)}} <b id="place">Dal Lake, Kashmir</b></span>
+      <button class="glass" aria-label="Previous image" data-step="-1">{{icon('left')}}</button>
+      <button class="glass" aria-label="Next image" data-step="1">{{icon('right')}}</button>
+    </div>
+  </div>
+</section>
+<section id="explore">
+  <div class="section-head">
+    <h2>Explore destinations</h2>
+    <label class="finder">{{icon('search')}}<input type="search" id="directorySearch" aria-label="Search destinations" placeholder="Search places, states or categories"></label>
+  </div>
+  <div class="filter-row">
+    <div class="regions" role="group" aria-label="Region">
+    {% for region in ['All','North','South','East','West'] %}
+      <button class="seg-btn {{'active' if loop.first}}" data-region-filter="{{region}}">{% if loop.first %}{{icon('grid',16)}} All regions{% else %}{{region}} India{% endif %}</button>
+    {% endfor %}
+    </div>
+    <span class="muted" id="directoryCountLabel" aria-live="polite"></span>
+  </div>
+  <div class="places">
+  {% for dest in featured %}
+    <article data-region-card="{{dest.region}}" data-search-text="{{dest.name}} {{dest.state}} {{dest.category}} {{dest.region}}" data-key="{{dest.id}}">
+      <a href="{{url_for('destination_detail',dest_id=dest.id)}}" {% if not g.current_user %}data-summary="{{dest.description}}" aria-haspopup="dialog"{% endif %}>
+        <div class="card-img-wrap"><img class="card-img" src="{{dest.image_url}}" loading="lazy" alt=""></div>
+        <div class="place-line"><h3>{{dest.name}}</h3><strong><i>★</i> {{'%.1f'|format(dest.avg_rating)}}</strong></div>
+        <div class="location">{{icon('pin',15)}} {{dest.state}} · {{dest.category|capitalize}}</div>
+        <small>{{dest.best_season}}</small>
+      </a>
+      <button class="save" aria-label="Save {{dest.name}}" aria-pressed="false">{{icon('heart',19)}}</button>
+    </article>
+  {% endfor %}
+  </div>
+  <div class="center">
+    <p id="nothing" hidden></p>
+    <button id="reset" hidden class="btn btn-secondary">Show all regions</button>
+    <button id="toggleAllCardsBtn" class="btn btn-secondary">View all destinations</button>
+  </div>
+</section>
+{% if not g.current_user %}
+<dialog id="previewPlace" aria-labelledby="previewTitle">
+  <form method="dialog"><button class="save" aria-label="Close">{{icon('close')}}</button></form>
+  <img alt="">
+  <div class="card-body">
+    <span class="muted"></span>
+    <h2 id="previewTitle"></h2>
+    <p></p>
+    <strong></strong>
+    <a class="btn btn-primary">Sign in for the full guide {{icon('right')}}</a>
+  </div>
+</dialog>
+{% endif %}
+<dialog id="qrModal"><h2>Open on your phone</h2><p>Scan to sign in on mobile. Your phone must be able to reach this address.</p><div id="qrBox"></div><form method="dialog"><button class="btn btn-secondary">Close</button></form></dialog>

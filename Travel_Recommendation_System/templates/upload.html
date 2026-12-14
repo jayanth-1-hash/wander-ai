@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Upload Photo — BharatLens{% endblock %}
+
+{% block content %}
+<div class="spread">
+  <aside class="postcard" style="background-image:url('/static/images/destinations/taj_mahal.jpg')"><span>{{icon('pin')}} Agra, Uttar Pradesh</span></aside>
+  <div class="card">
+    <div class="card-body" style="padding: 32px;">
+      <span class="eyebrow">Photo search</span>
+      <h1>Where was this taken?</h1>
+      <p class="muted" style="margin-bottom: 20px;">
+        Compare a landmark with 50 destinations across India. A clear view helps, even without GPS.
+      </p>
+
+{% include "photo.html" %}
+    </div>
+  </div>
+</div>
+{% endblock %}
